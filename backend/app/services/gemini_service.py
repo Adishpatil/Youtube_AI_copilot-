@@ -21,8 +21,8 @@ def init_gemini():
         return
 
     genai.configure(api_key=settings.GEMINI_API_KEY)
-    _model = genai.GenerativeModel("gemini-1.5-pro")
-    print("[OK] Gemini Pro initialized")
+    _model = genai.GenerativeModel("gemini-2.0-flash-lite")
+    print("[OK] Gemini 2.0 Flash Lite initialized")
 
 
 async def generate(
@@ -32,9 +32,12 @@ async def generate(
     temperature: float = 0.8,
     max_tokens: int = 4096,
     learning_context: Optional[str] = None,
+    max_retries: int = 3,
 ) -> str:
     """
-    Generate text using Gemini Pro.
+    Generate text using Gemini.
+
+    Includes automatic retry with backoff for rate limit (429) errors.
 
     Args:
         prompt: The user prompt
@@ -43,10 +46,14 @@ async def generate(
         temperature: Creativity level (0.0 = deterministic, 1.0 = creative)
         max_tokens: Maximum output tokens
         learning_context: Past learning data to inject into the prompt
+        max_retries: Number of retries on rate-limit errors
 
     Returns:
         Generated text string
     """
+    import asyncio
+    import re as _re
+
     if not _model:
         raise RuntimeError("Gemini not initialized. Check your GEMINI_API_KEY.")
 
@@ -66,14 +73,35 @@ async def generate(
     if json_mode:
         generation_config.response_mime_type = "application/json"
 
-    try:
-        response = _model.generate_content(
-            full_prompt,
-            generation_config=generation_config,
-        )
-        return response.text
-    except Exception as e:
-        raise RuntimeError(f"Gemini API error: {str(e)}")
+    last_error = None
+    for attempt in range(max_retries + 1):
+        try:
+            response = _model.generate_content(
+                full_prompt,
+                generation_config=generation_config,
+            )
+            return response.text
+        except Exception as e:
+            error_str = str(e)
+            last_error = e
+
+            # Check if it's a rate limit error (429)
+            if "429" in error_str or "quota" in error_str.lower():
+                # Extract retry delay from error if available
+                delay_match = _re.search(r'retry in (\d+\.?\d*)', error_str.lower())
+                wait_time = float(delay_match.group(1)) if delay_match else (2 ** attempt * 5)
+                wait_time = min(wait_time, 60)  # cap at 60s
+
+                if attempt < max_retries:
+                    print(f"[RATE LIMIT] Attempt {attempt + 1}/{max_retries + 1} — waiting {wait_time:.1f}s before retry...")
+                    await asyncio.sleep(wait_time)
+                    continue
+
+            # Non-rate-limit error — don't retry
+            raise RuntimeError(f"Gemini API error: {error_str}")
+
+    raise RuntimeError(f"Gemini API rate limit exceeded after {max_retries + 1} attempts. Please wait a minute and try again. Error: {str(last_error)}")
+
 
 
 async def generate_json(

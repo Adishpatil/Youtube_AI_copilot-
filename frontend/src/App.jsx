@@ -7,6 +7,7 @@ import ToastContainer from './components/Toast';
 import Dashboard from './pages/Dashboard';
 import ChannelConfig from './pages/ChannelConfig';
 import ComingSoon from './pages/ComingSoon';
+import TopicEngine from './pages/TopicEngine';
 
 import './App.css';
 
@@ -19,7 +20,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/config" element={<ChannelConfig />} />
-            <Route path="/topics" element={<ComingSoon title="Topic Engine" module="Module 2" />} />
+            <Route path="/topics" element={<TopicEngine />} />
             <Route path="/research" element={<ComingSoon title="Backstory Research" module="Module 3" />} />
             <Route path="/script" element={<ComingSoon title="Script Generator" module="Module 4" />} />
             <Route path="/assets" element={<ComingSoon title="Asset Finder" module="Module 5" />} />

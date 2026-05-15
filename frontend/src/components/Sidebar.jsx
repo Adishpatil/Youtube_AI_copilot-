@@ -5,7 +5,7 @@ import { NavLink } from 'react-router-dom';
 
 const modules = [
   { path: '/config', label: 'Channel Config', icon: '⚙️', badge: 'active', status: 'M1' },
-  { path: '/topics', label: 'Topic Engine', icon: '💡', badge: 'coming', status: 'M2' },
+  { path: '/topics', label: 'Topic Engine', icon: '💡', badge: 'active', status: 'M2' },
   { path: '/research', label: 'Backstory Research', icon: '🔍', badge: 'coming', status: 'M3' },
   { path: '/script', label: 'Script Generator', icon: '✍️', badge: 'coming', status: 'M4' },
   { path: '/assets', label: 'Asset Finder', icon: '🎬', badge: 'coming', status: 'M5' },

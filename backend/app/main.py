@@ -14,6 +14,7 @@ from app.services.gemini_service import init_gemini
 
 # Import routers
 from app.routers.channel_config import router as config_router
+from app.routers.topic_engine import router as topic_router
 
 
 @asynccontextmanager
@@ -48,9 +49,9 @@ app.add_middleware(
 
 # ─── Register Module Routers ───────────────────────────────────────────
 app.include_router(config_router)
+app.include_router(topic_router)
 
 # Future module routers will be added here:
-# app.include_router(topic_router)
 # app.include_router(backstory_router)
 # app.include_router(script_router)
 # app.include_router(caption_router)
@@ -69,7 +70,7 @@ async def root():
         "status": "running",
         "modules": {
             "M1_channel_config": "✅ active",
-            "M2_topic_engine": "🔜 coming",
+            "M2_topic_engine": "✅ active",
             "M3_backstory_research": "🔜 coming",
             "M4_script_generator": "🔜 coming",
             "M5_asset_finder": "🔜 coming",

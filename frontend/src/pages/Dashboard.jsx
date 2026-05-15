@@ -19,7 +19,7 @@ export default function Dashboard() {
           <div style={{ marginTop: 'var(--space-md)', display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
             {[
               { module: 'M1 · Channel Config', status: '✅', label: 'Active' },
-              { module: 'M2 · Topic Engine', status: '🔜', label: 'Coming' },
+              { module: 'M2 · Topic Engine', status: '✅', label: 'Active' },
               { module: 'M3 · Backstory Research', status: '🔜', label: 'Coming' },
               { module: 'M4 · Script Generator', status: '🔜', label: 'Coming' },
               { module: 'M5 · Asset Finder', status: '🔜', label: 'Coming' },

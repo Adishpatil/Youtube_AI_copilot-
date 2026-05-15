@@ -26,7 +26,13 @@ async def init_db():
     """Initialize database tables on startup."""
     settings.ensure_directories()
 
-    async with aiosqlite.connect(str(DATABASE_PATH)) as db:
+    db_path = str(DATABASE_PATH)
+    print(f"[DB] Database path: {db_path}")
+
+    async with aiosqlite.connect(db_path) as db:
+        # Use DELETE journal mode — safe for OneDrive / cloud sync folders
+        await db.execute("PRAGMA journal_mode=DELETE")
+        await db.execute("PRAGMA synchronous=FULL")
         # Projects table — one row per video pipeline run
         await db.execute("""
             CREATE TABLE IF NOT EXISTS projects (

@@ -11,3 +11,11 @@ from app.models.project import (
     FeedbackSubmission,
     PerformanceLog,
 )
+from app.models.topic import (
+    TopicTrendingRequest,
+    TopicSpecificRequest,
+    TopicIdea,
+    TopicGenerateResponse,
+    TopicSelectRequest,
+)
+
